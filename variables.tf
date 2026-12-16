@@ -48,10 +48,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_shares : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_shares : (
         contains(["CopyBased", "InPlace"], v.kind)
       )
     ])
-    error_message = "must be one of: CopyBased, InPlace"
+    error_message = "must be one of: \"CopyBased\", \"InPlace\""
   }
   validation {
     condition = alltrue([
@@ -67,8 +75,8 @@ EOT
         v.snapshot_schedule == null || (contains(["Day", "Hour"], v.snapshot_schedule.recurrence))
       )
     ])
-    error_message = "must be one of: Day, Hour"
+    error_message = "must be one of: \"Day\", \"Hour\""
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
